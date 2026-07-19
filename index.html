@@ -1,54 +1,47 @@
-<!DOCTYPE html>
-<html lang="fa" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>معدل نهایی</title>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#121212">
-<style>
-body{font-family:Tahoma;background:#121212;color:#fff;max-width:720px;margin:auto;padding:20px}
-.row{display:flex;align-items:center;gap:8px;margin:10px 0}.name{flex:1}
-input{width:70px;padding:7px;text-align:center;border-radius:6px;border:1px solid #555;background:#222;color:#fff}
-button{width:34px;height:34px;font-size:18px;border:none;border-radius:6px;background:#333;color:#fff}
-#avgbox{position:sticky;bottom:0;background:#1f1f1f;padding:14px;border-radius:10px;text-align:center;font-size:28px}
-</style></head><body><h2>محاسبه معدل نهایی</h2><div id="rows"></div><div id="avgbox">معدل: <span id="avg">0.00</span></div>
-<script>
-const درسها=[["فارسی",11.09],["عربی",4.64],["دینی",8.47],["زبان",6.05],["سلامت",1.76],["علوم اجتماعی",1.31],["حسابان",8.17],["هندسه",5.49],["ریاضیات گسسته",4.71],["فیزیک",9.26],["شیمی",10.70]];
-const rows=document.getElementById('rows');
-
-درسها.forEach((d,i)=>{
-rows.insertAdjacentHTML('beforeend',`<div class="row"><div class="name">${d[0]}</div><button data-i="${i}" data-s="-">-</button><input id="g${i}" type="number" inputmode="decimal" placeholder="نمره"><button data-i="${i}" data-s="+">+</button></div>`);
+<!DOCTYPE html>  <html lang="fa" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">  
+<title>معدل نهایی</title>  
+<link rel="manifest" href="manifest.json">  
+<meta name="theme-color" content="#121212">  
+<style>  
+body{font-family:Tahoma;background:#121212;color:#fff;max-width:720px;margin:auto;padding:20px}  
+.row{display:flex;align-items:center;gap:8px;margin:10px 0}.name{flex:1}  
+input{width:70px;padding:7px;text-align:center;border-radius:6px;border:1px solid #555;background:#222;color:#fff}  
+button{width:34px;height:34px;font-size:18px;border:none;border-radius:6px;background:#333;color:#fff}  
+#avgbox{position:sticky;bottom:0;background:#1f1f1f;padding:14px;border-radius:10px;text-align:center;font-size:28px}  
+</style></head><body><h2>محاسبه معدل نهایی</h2><div id="rows"></div><div id="avgbox">معدل: <span id="avg">0.00</span></div>  
+<script>  
+const درسها=[["فارسی",11.09],["عربی",4.64],["دینی",8.47],["زبان",6.05],["سلامت",1.76],["علوم اجتماعی",1.31],["حسابان",8.17],["هندسه",5.49],["ریاضیات گسسته",4.71],["فیزیک",9.26],["شیمی",10.70]];  
+const rows=document.getElementById('rows');  
+درسها.forEach((d,i)=>{  
+rows.insertAdjacentHTML('beforeend',`<div class="row"><div class="name">${d[0]}</div><button data-i="${i}" data-s="-">-</button><input id="g${i}" placeholder="نمره" type="text" inputmode="decimal"><button data-i="${i}" data-s="+">+</button></div>`);  
+});  
+function calc(){  
+let sw=0,ss=0;  
+درسها.forEach((d,i)=>{  
+const t=document.getElementById("g"+i).value.trim();  
+if(t!==""){  
+let v=parseFloat(t);  
+if(!isNaN(v)){v=Math.max(0,Math.min(20,v));ss+=v*d[1];sw+=d[1];}  
+}});  
+document.getElementById("avg").textContent=sw?(ss/sw).toFixed(2):"0.00";  
+save();  
+}  
+function change(i,dir){  
+let e=document.getElementById("g"+i);  
+let v=parseFloat(e.value); if(isNaN(v))v=0;  
+v=Math.max(0,Math.min(20,Math.round((v+(dir=="+"?0.25:-0.25))*100)/100));  
+e.value=v.toFixed(2).replace(/.00$/,"");  
+calc();  
+}  
+document.querySelectorAll("button").forEach(b=>{  
+b.onclick=(e)=>{e.preventDefault();change(b.dataset.i,b.dataset.s);}
+});  
+document.querySelectorAll("input").forEach(i=>i.oninput=calc);  
+function save(){let a=[];document.querySelectorAll("input").forEach(i=>a.push(i.value));localStorage.setItem("grades",JSON.stringify(a));}  
+(function(){let a=JSON.parse(localStorage.getItem("grades")||"[]");document.querySelectorAll("input").forEach((i,n)=>{if(a[n])i.value=a[n]});calc();})();  if('serviceWorker' in navigator){
+window.addEventListener('load',()=>{
+navigator.serviceWorker.register('./sw.js');
 });
-
-function calc(){
-let sw=0,ss=0;
-درسها.forEach((d,i)=>{
-const t=document.getElementById("g"+i).value.trim();
-if(t!==""){
-let v=parseFloat(t);
-if(!isNaN(v)){v=Math.max(0,Math.min(20,v));ss+=v*d[1];sw+=d[1];}
-}});
-document.getElementById("avg").textContent=sw?(ss/sw).toFixed(2):"0.00";
-save();
 }
 
-function change(i,dir){
-let e=document.getElementById("g"+i);
-let v=parseFloat(e.value); if(isNaN(v))v=0;
-v=Math.max(0,Math.min(20,Math.round((v+(dir=="+"?0.25:-0.25))*100)/100));
-e.value=v.toFixed(2).replace(/.00$/,"");
-calc();
-}
-
-document.querySelectorAll("button").forEach(b=>{
-b.onclick=()=>change(b.dataset.i,b.dataset.s);
-});
-
-document.querySelectorAll("input").forEach(i=>i.oninput=calc);
-function save(){let a=[];document.querySelectorAll("input").forEach(i=>a.push(i.value));localStorage.setItem("grades",JSON.stringify(a));}
-(function(){let a=JSON.parse(localStorage.getItem("grades")||"[]");document.querySelectorAll("input").forEach((i,n)=>{if(a[n])i.value=a[n]});calc();})();
-
-if('serviceWorker' in navigator){
- window.addEventListener('load',()=>{
-   navigator.serviceWorker.register('./sw.js');
- });
-}
 </script></body></html>

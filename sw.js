@@ -1,4 +1,4 @@
-const CACHE_NAME = 'moadel-v1';
+const CACHE_NAME = 'moadel-v2';
 
 const ASSETS = [
   './',
